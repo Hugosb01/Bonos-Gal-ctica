@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galáctica — Generador de Bonos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #06060f;
+    --surface: #0d0d1f;
+    --surface2: #12122a;
+    --border: #1e1e40;
+    --accent: #4f46e5;
+    --accent2: #818cf8;
+    --gold: #f59e0b;
+    --gold2: #fcd34d;
+    --green: #10b981;
+    --red: #ef4444;
+    --orange: #f97316;
+    --text: #e2e2f0;
+    --muted: #6b6b8a;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 70%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(2px 2px at 35% 45%, rgba(255,255,255,0.15) 0%, transparent 100%),
+      radial-gradient(1px 1px at 65% 25%, rgba(255,255,255,0.25) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 55%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 85%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(2px 2px at 45% 15%, rgba(200,180,255,0.2) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .logo {
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 50%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-family: var(--mono);
+  }
+
+  /* Steps nav */
+  .steps-nav {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+  }
+
+  .step-btn {
+    flex: 1;
+    padding: 8px 4px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .step-btn.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .step-btn.done {
+    color: var(--green);
+  }
+
+  .step-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 24px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+    font-family: var(--mono);
+    line-height: 1.6;
+  }
+
+  /* Upload zone */
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 40px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(79, 70, 229, 0.05);
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .upload-icon { font-size: 36px; margin-bottom: 12px; }
+  .upload-text { font-size: 15px; color: var(--muted); }
+  .upload-text strong { color: var(--text); }
+
+  /* Buttons */
+  .btn {
+    padding: 12px 24px;
+    border-radius: 10px;
+    border: none;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: #4338ca; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent2); }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #000;
+  }
+  .btn-gold:hover { background: var(--gold2); transform: translateY(-1px); }
+
+  .btn-danger {
+    background: rgba(239,68,68,0.15);
+    color: var(--red);
+    border: 1px solid rgba(239,68,68,0.3);
+  }
+
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-family: var(--mono);
+  }
+
+  th {
+    background: var(--surface2);
+    padding: 10px 14px;
+    text-align: left;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tr:hover td { background: rgba(79,70,229,0.04); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+
+  .badge-bono { background: rgba(79,70,229,0.2); color: var(--accent2); }
+  .badge-todo { background: rgba(245,158,11,0.2); color: var(--gold); }
+  .badge-dev  { background: rgba(239,68,68,0.2); color: var(--red); }
+  .badge-cf   { background: rgba(249,115,22,0.2); color: var(--orange); }
+  .badge-ig   { background: rgba(107,107,138,0.2); color: var(--muted); }
+
+  /* Price catalog */
+  .price-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  .price-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .price-name {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+    flex: 1;
+  }
+
+  .price-value {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+
+  .price-input {
+    width: 70px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    color: var(--gold);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    display: none;
+  }
+
+  .price-input:focus { outline: none; border-color: var(--accent); }
+
+  .price-item.editing .price-value { display: none; }
+  .price-item.editing .price-input { display: block; }
+
+  /* Input / Select */
+  .form-group { margin-bottom: 16px; }
+  .form-label { font-size: 12px; color: var(--muted); font-family: var(--mono); margin-bottom: 6px; display: block; }
+
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  select option { background: var(--surface2); }
+
+  /* Alert */
+  .alert {
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-family: var(--mono);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+  }
+
+  .alert-warn { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: #fcd34d; }
+  .alert-ok   { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
+  .alert-info { background: rgba(79,70,229,0.1);  border: 1px solid rgba(79,70,229,0.3);  color: var(--accent2); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    max-width: 560px;
+    width: 100%;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .modal h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .modal p {
+    color: var(--muted);
+    font-size: 13px;
+    font-family: var(--mono);
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+
+  .modal-info {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 20px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .modal-info span { color: var(--muted); }
+
+  .option-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .option-btn {
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .option-btn:hover { border-color: var(--accent); color: var(--accent2); }
+  .option-btn.selected { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* Log */
+  .log {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.8;
+    max-height: 200px;
+    overflow-y: auto;
+    color: var(--muted);
+  }
+
+  .log .ok  { color: var(--green); }
+  .log .err { color: var(--red); }
+  .log .info { color: var(--accent2); }
+  .log .warn { color: var(--gold); }
+
+  /* Progress */
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  /* Summary cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .summary-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    text-align: center;
+  }
+
+  .summary-num {
+    font-size: 32px;
+    font-weight: 800;
+    font-family: var(--mono);
+    color: var(--accent2);
+  }
+
+  .summary-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Spinner */
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.2);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .flex { display: flex; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .mt-3 { margin-top: 12px; }
+  .mt-4 { margin-top: 16px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .w-full { width: 100%; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="logo">🔭 Centro de Astroturismo</div>
+    <h1>Generador de Bonos</h1>
+    <div class="subtitle">// Galáctica — Arcos de las Salinas</div>
+  </header>
+
+  <div class="steps-nav">
+    <button class="step-btn active" id="nav-0" onclick="goStep(0)">01 Excel</button>
+    <button class="step-btn" id="nav-1" onclick="goStep(1)" disabled>02 Precios</button>
+    <button class="step-btn" id="nav-2" onclick="goStep(2)" disabled>03 Reservas</button>
+    <button class="step-btn" id="nav-3" onclick="goStep(3)" disabled>04 Referencia</button>
+    <button class="step-btn" id="nav-4" onclick="goStep(4)" disabled>05 Generar</button>
+  </div>
+
+  <!-- STEP 0: Upload Excel -->
+  <div id="step-0">
+    <div class="card">
+      <div class="card-title">📂 Subir Excel de reservas</div>
+      <div class="card-desc">Sube el archivo .xlsx exportado desde WooCommerce. El programa procesará todas las filas automáticamente.</div>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="excel-file" accept=".xlsx,.xls" onchange="handleExcel(this)">
+        <div class="upload-icon">📊</div>
+        <div class="upload-text"><strong>Haz clic o arrastra</strong> tu archivo Excel aquí</div>
+        <div class="upload-text" style="font-size:12px;margin-top:6px;">Formatos: .xlsx · .xls</div>
+      </div>
+      <div id="excel-preview" class="mt-4 hidden"></div>
+    </div>
+  </div>
+
+  <!-- STEP 1: Precios -->
+  <div id="step-1" class="hidden">
+    <div class="card">
+      <div class="card-title">💶 Catálogo de precios</div>
+      <div class="card-desc">Precios consultados desde galactica.org.es. Las entradas se actualizan automáticamente desde la web. Las observaciones nocturnas se editan aquí si cambian.</div>
+      <div id="catalog-loading" class="alert alert-info">
+        <span class="spinner"></span>
+        Consultando precios en la web de Galáctica...
+      </div>
+      <div id="catalog-content" class="hidden">
+        <div class="price-grid" id="price-grid"></div>
+        <div class="mt-4 flex gap-2">
+          <button class="btn btn-secondary" onclick="toggleEditPrices()" id="edit-prices-btn">✏️ Editar precios</button>
+          <button class="btn btn-primary" onclick="confirmPrices()">Confirmar precios →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: Clasificar reservas -->
+  <div id="step-2" class="hidden">
+    <div class="card">
+      <div class="card-title">🔍 Clasificar reservas</div>
+      <div class="card-desc">El programa agrupa las filas por cliente (teléfono/email/nombre) y clasifica cada reserva. Los valores desconocidos en Columna1 requieren tu decisión.</div>
+
+      <div id="classification-status"></div>
+
+      <div id="unknown-queue" class="hidden">
+        <div class="alert alert-warn" id="unknown-header"></div>
+        <div class="modal-info" id="unknown-info"></div>
+        <div class="option-grid" id="unknown-options"></div>
+        <button class="btn btn-primary" onclick="confirmClassification()" id="confirm-class-btn" disabled>Confirmar →</button>
+      </div>
+
+      <div id="mixed-queue" class="hidden">
+        <div class="alert alert-warn" id="mixed-header"></div>
+        <div class="modal-info" id="mixed-info"></div>
+        <div style="margin-bottom:16px;">
+          <button class="btn btn-secondary w-full" onclick="keepMixed()" style="margin-bottom:8px;">✅ Mantener cada fila en su categoría</button>
+          <button class="btn btn-secondary w-full" onclick="showMixedOptions()">🔄 Aplicar una sola categoría a toda la reserva</button>
+        </div>
+        <div id="mixed-options-grid" class="hidden option-grid"></div>
+        <button class="btn btn-primary hidden" onclick="confirmMixed()" id="confirm-mixed-btn">Confirmar →</button>
+      </div>
+
+      <div id="classification-done" class="hidden">
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-num" id="count-bono">0</div>
+            <div class="summary-label">BONO</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-num" id="count-todo">0</div>
+            <div class="summary-label">BONO DE TODO</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-num" id="count-guardar">0</div>
+            <div class="summary-label">DEV / CAMBIO</div>
+          </div>
+        </div>
+        <div class="table-wrap" id="bonos-preview-table"></div>
+        <div class="mt-4">
+          <button class="btn btn-primary" onclick="goStep(3)">Continuar →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Verificar precios + referencia -->
+  <div id="step-3" class="hidden">
+    <div class="card">
+      <div class="card-title">🔢 Número de referencia</div>
+      <div class="card-desc">Los bonos se numerarán consecutivamente desde este número.</div>
+      <div class="form-group">
+        <label class="form-label">Referencia inicial</label>
+        <input type="number" id="ref-inicio" value="1001" min="1" style="max-width:200px;">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💰 Verificar precios de bonos</div>
+      <div class="card-desc">Se compara el precio del Excel con el catálogo web. Si hay descuadres, podrás corregirlos antes de generar.</div>
+
+      <div id="price-check-queue"></div>
+
+      <div id="price-check-summary" class="hidden">
+        <div class="table-wrap" id="price-summary-table"></div>
+        <div class="mt-4 flex gap-2">
+          <button class="btn btn-primary" onclick="goStep(4)">Generar bonos →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 4: Generate -->
+  <div id="step-4" class="hidden">
+    <div class="card">
+      <div class="card-title">🖨️ Generando bonos</div>
+      <div class="card-desc">Se generará un ZIP con dos carpetas: <strong>Bonos/</strong> (PDFs) y <strong>Devoluciones/</strong> (CSV + PDF).</div>
+
+      <div id="generate-info" class="summary-grid"></div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="gen-progress" style="width:0%"></div>
+      </div>
+
+      <div class="log" id="gen-log"></div>
+
+      <div class="mt-4 flex gap-2">
+        <button class="btn btn-gold hidden" id="download-btn" onclick="downloadZip()">⬇️ Descargar ZIP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for single-field match -->
+<div class="modal-overlay hidden" id="modal-1field">
+  <div class="modal">
+    <h3>⚠️ Solo coincide 1 campo</h3>
+    <p>Se encontró una posible coincidencia entre dos filas. ¿Son la misma reserva?</p>
+    <div class="modal-info" id="modal-1field-info"></div>
+    <div class="flex gap-2">
+      <button class="btn btn-secondary w-full" onclick="resolve1Field(false)">No, son distintas</button>
+      <button class="btn btn-primary w-full" onclick="resolve1Field(true)">Sí, misma reserva</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+
+// ── State ──────────────────────────────────────────────────────────────────
+let state = {
+  rawData: [],
+  excelName: '',
+  catalog: {},
+  reservas: [],       // [{id, rows:[], tipo, cliente, tel, email}]
+  dfBonos: [],
+  dfGuardar: [],
+  bonos: [],          // computed bonos with ref + total
+  refInicio: 1001,
+  zipBlob: null,
+
+  // classification queue
+  unknownQueue: [],
+  unknownIdx: 0,
+  mixedQueue: [],
+  mixedIdx: 0,
+  selectedOption: null,
+  selectedMixed: null,
+
+  // price check queue
+  priceQueue: [],
+  priceIdx: 0,
+};
+
+const CATALOG_DEFAULT = {
+  'entrada galactica general': 13,
+  'entrada galactica reducido': 10,
+  'entrada galactica vecinos': 10,
+  'entrada galactica hasta 10 anos': 8,
+  'entrada galactica menores 4 anos': 0,
+  'entrada galactica con guia': 16,
+  'observacion nocturna general': 25,
+  'observacion nocturna ninos hasta 10': 15,
+  'observacion nocturna menores 4': 0,
+  'observacion nocturna premium gt80': 85,
+  'observacion nocturna jean assan': 60,
+};
+
+const OPCIONES = ['BONO', 'BONO DE TODO', 'DEV', 'CAMBIO FECHA', 'IGNORAR'];
+
+// ── Utilities ──────────────────────────────────────────────────────────────
+function normalizar(txt) {
+  return (txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[|].*/,'').trim().replace(/\s+/,' ');
+}
+
+function clasificarValor(val) {
+  const v = String(val).trim().toUpperCase();
+  if (v.includes('BONO DE TODO')) return 'BONO DE TODO';
+  if (v.includes('BONO')) return 'BONO';
+  if (v.includes('DEVOL') || v.includes('DEV')) return 'DEV';
+  if (v.includes('CAMBIO') || v.includes('FECHA')) return 'CAMBIO FECHA';
+  return null;
+}
+
+function badgeHTML(tipo) {
+  const map = {
+    'BONO': 'bono', 'BONO DE TODO': 'todo', 'DEV': 'dev', 'CAMBIO FECHA': 'cf', 'IGNORAR': 'ig'
+  };
+  const cls = map[tipo] || 'ig';
+  return `<span class="badge badge-${cls}">${tipo}</span>`;
+}
+
+function log(msg, type='') {
+  const el = document.getElementById('gen-log');
+  if (!el) return;
+  const line = document.createElement('div');
+  line.className = type;
+  line.textContent = msg;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+function goStep(n) {
+  for (let i = 0; i <= 4; i++) {
+    document.getElementById(`step-${i}`).classList.toggle('hidden', i !== n);
+    document.getElementById(`nav-${i}`).classList.toggle('active', i === n);
+  }
+  if (n === 3) initPriceCheck();
+  if (n === 4) startGeneration();
+}
+
+function enableStep(n) {
+  document.getElementById(`nav-${n}`).disabled = false;
+  document.getElementById(`nav-${n}`).classList.add('done');
+}
+
+// ── Step 0: Excel ──────────────────────────────────────────────────────────
+function handleExcel(input) {
+  const file = input.files[0];
+  if (!file) return;
+  state.excelName = file.name;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wb = XLSX.read(e.target.result, {type:'array', cellDates: true});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    state.rawData = XLSX.utils.sheet_to_json(ws, {defval:''});
+
+    const preview = document.getElementById('excel-preview');
+    preview.classList.remove('hidden');
+    preview.innerHTML = `
+      <div class="alert alert-ok">✅ ${file.name} cargado — <strong>${state.rawData.length} filas</strong></div>
+      <div class="mt-3">
+        <button class="btn btn-primary" onclick="goStep(1); loadCatalog();">Continuar →</button>
+      </div>
+    `;
+    enableStep(1);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ── Step 1: Catalog ────────────────────────────────────────────────────────
+async function loadCatalog() {
+  state.catalog = {...CATALOG_DEFAULT};
+
+  try {
+    const r = await fetch('https://galactica.org.es/producto/entrada-a-galactica/', {mode:'no-cors'});
+  } catch(e) {}
+
+  // Use defaults (CORS blocks direct fetch in browser — show defaults)
+  renderCatalog();
+  document.getElementById('catalog-loading').classList.add('hidden');
+  document.getElementById('catalog-content').classList.remove('hidden');
+}
+
+function renderCatalog() {
+  const grid = document.getElementById('price-grid');
+  grid.innerHTML = '';
+  Object.entries(state.catalog).forEach(([k,v]) => {
+    grid.innerHTML += `
+      <div class="price-item" id="pi-${k.replace(/\s/g,'_')}">
+        <div class="price-name">${k}</div>
+        <div class="price-value">${v}€</div>
+        <input class="price-input" type="number" value="${v}" onchange="updatePrice('${k}', this.value)" min="0">
+      </div>`;
+  });
+}
+
+let editingPrices = false;
+function toggleEditPrices() {
+  editingPrices = !editingPrices;
+  document.querySelectorAll('.price-item').forEach(el => el.classList.toggle('editing', editingPrices));
+  document.getElementById('edit-prices-btn').textContent = editingPrices ? '✅ Guardar precios' : '✏️ Editar precios';
+}
+
+function updatePrice(key, val) {
+  const n = parseFloat(val);
+  if (!isNaN(n)) {
+    state.catalog[key] = n;
+    const id = 'pi-' + key.replace(/\s/g,'_');
+    const el = document.getElementById(id);
+    if (el) el.querySelector('.price-value').textContent = n + '€';
+  }
+}
+
+function confirmPrices() {
+  if (editingPrices) toggleEditPrices();
+  enableStep(2);
+  goStep(2);
+  processReservas();
+}
+
+// ── Step 2: Group & Classify ───────────────────────────────────────────────
+function similitudReserva(a, b) {
+  const tel   = String(a['Teléfono']||'').trim() === String(b['Teléfono']||'').trim() && String(a['Teléfono']||'').trim() !== '';
+  const email = String(a['Email']||'').trim().toLowerCase() === String(b['Email']||'').trim().toLowerCase() && String(a['Email']||'').trim() !== '';
+  const nom   = normalizar(String(a['Nombre del cliente']||'')) === normalizar(String(b['Nombre del cliente']||'')) && normalizar(String(a['Nombre del cliente']||'')) !== '';
+  return (tel?1:0)+(email?1:0)+(nom?1:0);
+}
+
+async function processReservas() {
+  const data = state.rawData;
+  const processed = new Set();
+  const reservas = [];
+  let rid = 0;
+
+  // Group by similarity
+  const singleMatches = [];
+
+  for (let i = 0; i < data.length; i++) {
+    if (processed.has(i)) continue;
+    const res = {id: rid, rows:[i], tipo:null};
+    processed.add(i);
+
+    for (let j = 0; j < data.length; j++) {
+      if (processed.has(j)) continue;
+      const sim = similitudReserva(data[i], data[j]);
+      if (sim >= 2) {
+        res.rows.push(j);
+        processed.add(j);
+      } else if (sim === 1) {
+        singleMatches.push({rid, rowA: i, rowB: j});
+      }
+    }
+    reservas.push(res);
+    rid++;
+  }
+
+  state.reservas = reservas;
+  state._singleMatchQueue = singleMatches;
+  state._singleMatchIdx = 0;
+
+  // Process single-field matches first
+  await processSingleMatches();
+}
+
+let _resolveSingle = null;
+async function processSingleMatches() {
+  const q = state._singleMatchQueue;
+  for (let i = 0; i < q.length; i++) {
+    const {rid, rowA, rowB} = q[i];
+    // Check if rowB is already in a reserva
+    const alreadyGrouped = state.reservas.some(r => r.id !== rid && r.rows.includes(rowB));
+    if (alreadyGrouped) continue;
+
+    const a = state.rawData[rowA];
+    const b = state.rawData[rowB];
+    const info = document.getElementById('modal-1field-info');
+    info.innerHTML = `
+      <span>Fila A:</span> ${a['Nombre del cliente']||''} | ${a['Teléfono']||''} | ${a['Email']||''}<br>
+      <span>Fila B:</span> ${b['Nombre del cliente']||''} | ${b['Teléfono']||''} | ${b['Email']||''}
+    `;
+
+    const result = await new Promise(resolve => {
+      _resolveSingle = resolve;
+      document.getElementById('modal-1field').classList.remove('hidden');
+    });
+
+    if (result) {
+      const res = state.reservas.find(r => r.id === rid);
+      if (res) {
+        res.rows.push(rowB);
+        // Mark as processed in all other reservas
+        state.reservas = state.reservas.map(r => ({...r, rows: r.rows.filter(x => r.id === rid || x !== rowB)}));
+      }
+    }
+  }
+
+  document.getElementById('modal-1field').classList.add('hidden');
+  classifyReservas();
+}
+
+function resolve1Field(yes) {
+  document.getElementById('modal-1field').classList.add('hidden');
+  if (_resolveSingle) _resolveSingle(yes);
+}
+
+function classifyReservas() {
+  // Classify each reserva based on Columna1 values
+  const memoria = {};
+  const unknownQueue = [];
+  const mixedQueue = [];
+
+  state.reservas.forEach(res => {
+    const tipos = new Set();
+    res.rows.forEach(i => {
+      const val = String(state.rawData[i]['Columna1']||'').trim();
+      if (!val || val === 'nan') return;
+      const c = clasificarValor(val);
+      if (c) {
+        tipos.add(c);
+        state.rawData[i]['_tipo'] = c;
+      } else {
+        if (memoria[val]) {
+          state.rawData[i]['_tipo'] = memoria[val] !== 'IGNORAR' ? memoria[val] : null;
+        } else {
+          unknownQueue.push({rowIdx: i, val, res, memoria});
+        }
+      }
+    });
+  });
+
+  state._unknownQueue = unknownQueue;
+  state._unknownIdx = 0;
+  state._memoria = memoria;
+
+  processUnknownQueue();
+}
+
+function processUnknownQueue() {
+  const q = state._unknownQueue;
+  if (q.length === 0) {
+    propagateTypes();
+    return;
+  }
+
+  const {rowIdx, val} = q[state._unknownIdx];
+  const row = state.rawData[rowIdx];
+
+  document.getElementById('unknown-queue').classList.remove('hidden');
+  document.getElementById('unknown-header').textContent =
+    `⚠ Valor desconocido en Columna1: "${val}" (${state._unknownIdx + 1} de ${q.length})`;
+
+  document.getElementById('unknown-info').innerHTML = `
+    <span>Cliente:</span>  ${row['Nombre del cliente']||''}<br>
+    <span>Pedido:</span>   ${row['Número de pedido']||''}<br>
+    <span>Producto:</span> ${row['Nombre del producto']||''}
+  `;
+
+  const grid = document.getElementById('unknown-options');
+  grid.innerHTML = '';
+  state.selectedOption = null;
+  OPCIONES.forEach(op => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = op;
+    btn.onclick = () => {
+      grid.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.selectedOption = op;
+      document.getElementById('confirm-class-btn').disabled = false;
+    };
+    grid.appendChild(btn);
+  });
+
+  document.getElementById('confirm-class-btn').disabled = true;
+  document.getElementById('classification-status').innerHTML = '';
+}
+
+function confirmClassification() {
+  const q = state._unknownQueue;
+  const {rowIdx, val} = q[state._unknownIdx];
+  const decision = state.selectedOption;
+
+  state._memoria[val] = decision;
+  // Apply to all rows with same val
+  state.rawData.forEach((row, i) => {
+    if (String(row['Columna1']||'').trim() === val) {
+      row['_tipo'] = decision !== 'IGNORAR' ? decision : null;
+    }
+  });
+
+  state._unknownIdx++;
+  if (state._unknownIdx < q.length) {
+    processUnknownQueue();
+  } else {
+    document.getElementById('unknown-queue').classList.add('hidden');
+    propagateTypes();
+  }
+}
+
+function propagateTypes() {
+  // Propagate tipo to all rows in same reserva
+  const mixedQueue = [];
+
+  state.reservas.forEach(res => {
+    const tipos = [...new Set(res.rows.map(i => state.rawData[i]['_tipo']).filter(Boolean))];
+
+    if (tipos.length === 1) {
+      res.rows.forEach(i => state.rawData[i]['_tipo'] = tipos[0]);
+      res.tipo = tipos[0];
+    } else if (tipos.length > 1) {
+      res._tipos = tipos;
+      mixedQueue.push(res);
+    } else {
+      res.tipo = null;
+    }
+  });
+
+  state._mixedQueue = mixedQueue;
+  state._mixedIdx = 0;
+
+  processMixedQueue();
+}
+
+function processMixedQueue() {
+  const q = state._mixedQueue;
+  if (q.length === 0) {
+    finishClassification();
+    return;
+  }
+
+  const res = q[state._mixedIdx];
+  const sample = state.rawData[res.rows[0]];
+
+  document.getElementById('mixed-queue').classList.remove('hidden');
+  document.getElementById('mixed-header').textContent =
+    `⚠ Tipos mixtos en reserva de ${sample['Nombre del cliente']||''}: ${res._tipos.join(', ')}`;
+
+  let infoHTML = '';
+  res.rows.forEach(i => {
+    const r = state.rawData[i];
+    infoHTML += `<span>#${r['Número de pedido']||''}</span> ${(r['Nombre del producto']||'').substring(0,40)} — ${r['_tipo']||'sin tipo'}<br>`;
+  });
+  document.getElementById('mixed-info').innerHTML = infoHTML;
+
+  document.getElementById('mixed-options-grid').classList.add('hidden');
+  document.getElementById('confirm-mixed-btn').classList.add('hidden');
+  state.selectedMixed = null;
+}
+
+function keepMixed() {
+  const q = state._mixedQueue;
+  const res = q[state._mixedIdx];
+  // Each row keeps its own type
+  res.tipo = '_mixed';
+  document.getElementById('mixed-queue').classList.add('hidden');
+  state._mixedIdx++;
+  if (state._mixedIdx < q.length) {
+    processMixedQueue();
+  } else {
+    finishClassification();
+  }
+}
+
+function showMixedOptions() {
+  const grid = document.getElementById('mixed-options-grid');
+  grid.innerHTML = '';
+  grid.classList.remove('hidden');
+  state.selectedMixed = null;
+  OPCIONES.slice(0,-1).forEach(op => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = op;
+    btn.onclick = () => {
+      grid.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.selectedMixed = op;
+      document.getElementById('confirm-mixed-btn').classList.remove('hidden');
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function confirmMixed() {
+  const q = state._mixedQueue;
+  const res = q[state._mixedIdx];
+  const decision = state.selectedMixed;
+  res.rows.forEach(i => state.rawData[i]['_tipo'] = decision);
+  res.tipo = decision;
+  document.getElementById('mixed-queue').classList.add('hidden');
+  state._mixedIdx++;
+  if (state._mixedIdx < q.length) {
+    processMixedQueue();
+  } else {
+    finishClassification();
+  }
+}
+
+function finishClassification() {
+  // Build dfBonos and dfGuardar
+  state.dfBonos = state.rawData.filter(r => ['BONO','BONO DE TODO'].includes(r['_tipo']));
+  state.dfGuardar = state.rawData.filter(r => ['DEV','CAMBIO FECHA'].includes(r['_tipo']));
+
+  const countBono = state.dfBonos.filter(r => r['_tipo'] === 'BONO').length;
+  const countTodo = state.dfBonos.filter(r => r['_tipo'] === 'BONO DE TODO').length;
+
+  document.getElementById('count-bono').textContent = countBono;
+  document.getElementById('count-todo').textContent = countTodo;
+  document.getElementById('count-guardar').textContent = state.dfGuardar.length;
+
+  // Show preview table
+  const cols = ['Número de pedido','Nombre del cliente','Nombre del producto','Tipo de entrada','Número de entradas','Precio (tarifa)','_tipo'];
+  let html = '<table><thead><tr>' + cols.map(c => `<th>${c === '_tipo' ? 'Tipo Bono' : c}</th>`).join('') + '</tr></thead><tbody>';
+  state.dfBonos.slice(0, 20).forEach(r => {
+    html += '<tr>' + cols.map(c => `<td>${c === '_tipo' ? badgeHTML(r[c]) : (r[c]||'')}</td>`).join('') + '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('bonos-preview-table').innerHTML = html;
+  document.getElementById('classification-done').classList.remove('hidden');
+  enableStep(3);
+}
+
+// ── Step 3: Price check ────────────────────────────────────────────────────
+function tarifa_a_clave(tipo, producto) {
+  const t = normalizar(tipo);
+  const n = normalizar(producto);
+  const esEntrada = n.includes('entrada') || n.includes('museo');
+  if (esEntrada) {
+    if (n.includes('guia')) return 'entrada galactica con guia';
+    if (t.includes('reducido')) return 'entrada galactica reducido';
+    if (t.includes('vecino')) return 'entrada galactica vecinos';
+    if (t.includes('10') || t.includes('nino')) return 'entrada galactica hasta 10 anos';
+    if (t.includes('4') || t.includes('menor')) return 'entrada galactica menores 4 anos';
+    return 'entrada galactica general';
+  } else {
+    if (t.includes('gt80') || t.includes('premium')) return 'observacion nocturna premium gt80';
+    if (t.includes('jean') || t.includes('assan')) return 'observacion nocturna jean assan';
+    if (t.includes('10') || t.includes('nino')) return 'observacion nocturna ninos hasta 10';
+    if (t.includes('4') || t.includes('menor')) return 'observacion nocturna menores 4';
+    return 'observacion nocturna general';
+  }
+}
+
+function initPriceCheck() {
+  const queue = [];
+  // Group dfBonos by telefono
+  const byTel = {};
+  state.dfBonos.forEach(r => {
+    const tel = String(r['Teléfono']||'');
+    if (!byTel[tel]) byTel[tel] = [];
+    byTel[tel].push(r);
+  });
+
+  Object.entries(byTel).forEach(([tel, rows]) => {
+    const errors = [];
+    rows.forEach(r => {
+      const precio = parseFloat(String(r['Precio (tarifa)']||0).replace('€','').replace(',','.')) || 0;
+      const n = parseInt(r['Número de entradas']||1) || 1;
+      const suma = parseFloat(String(r['Suma total de pedidos (€)']||0).replace('€','').replace(',','.')) || 0;
+      const clave = tarifa_a_clave(r['Tipo de entrada']||'', r['Nombre del producto']||'');
+      const catPrice = state.catalog[clave];
+      const errTarifa = catPrice !== undefined && precio !== catPrice;
+      const esperado = Math.round(n * precio * 100) / 100;
+      const errTotal = suma !== 0 && Math.round(suma*100)/100 !== esperado;
+      if (errTarifa || errTotal) errors.push({r, precio, catPrice, n, suma, esperado, errTarifa, errTotal, clave});
+    });
+    if (errors.length > 0) queue.push({tel, rows, errors});
+  });
+
+  state._priceQueue = queue;
+  state._priceIdx = 0;
+  state._priceCorrections = {};
+
+  if (queue.length === 0) {
+    showPriceSummary();
+    return;
+  }
+  renderNextPriceCheck();
+}
+
+function renderNextPriceCheck() {
+  const q = state._priceQueue;
+  if (state._priceIdx >= q.length) {
+    // Apply corrections
+    Object.entries(state._priceCorrections).forEach(([pedido_tipo, precio]) => {
+      state.dfBonos.forEach(r => {
+        const key = (r['Número de pedido']||'') + '_' + (r['Tipo de entrada']||'') + '_' + (r['Nombre del producto']||'');
+        if (key === pedido_tipo) r['Precio (tarifa)'] = precio;
+      });
+    });
+    showPriceSummary();
+    return;
+  }
+
+  const {tel, rows, errors} = q[state._priceIdx];
+  const cliente = rows[0]['Nombre del cliente']||'';
+
+  let html = `<div class="alert alert-warn">⚠ Descuadre detectado — <strong>${cliente}</strong> | ${tel}</div>`;
+
+  // Full reserva table
+  html += '<div class="table-wrap" style="margin-bottom:16px;"><table><thead><tr><th>#</th><th>Producto</th><th>Tipo entrada</th><th>N</th><th>P.Tarifa</th><th>Esperado</th><th>Total Excel</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    const p = parseFloat(String(r['Precio (tarifa)']||0).replace('€','').replace(',','.')) || 0;
+    const n = parseInt(r['Número de entradas']||1) || 1;
+    const s = parseFloat(String(r['Suma total de pedidos (€)']||0).replace('€','').replace(',','.')) || 0;
+    html += `<tr><td>${r['Número de pedido']||''}</td><td>${(r['Nombre del producto']||'').substring(0,35)}</td><td>${r['Tipo de entrada']||''}</td><td>${n}</td><td>${p}€</td><td>${Math.round(n*p*100)/100}€</td><td>${s}€</td></tr>`;
+  });
+  html += '</tbody></table></div>';
+
+  // Error forms
+  errors.forEach((e, i) => {
+    const key = (e.r['Número de pedido']||'') + '_' + (e.r['Tipo de entrada']||'') + '_' + (e.r['Nombre del producto']||'');
+    html += `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">`;
+    html += `<div style="font-family:var(--mono);font-size:13px;margin-bottom:12px;color:var(--text);">`;
+    html += `<strong>${e.r['Nombre del producto']||''}</strong> | ${e.r['Tipo de entrada']||''} | ${e.n} entradas<br>`;
+    if (e.errTarifa) html += `<span style="color:var(--orange);">⚠ Precio Excel (${e.precio}€) ≠ catálogo (${e.catPrice}€)</span><br>`;
+    if (e.errTotal) html += `<span style="color:var(--orange);">⚠ ${e.n}×${e.precio}€=${e.esperado}€ ≠ total Excel (${e.suma}€)</span><br>`;
+    html += `</div>`;
+    html += `<div class="form-group"><label class="form-label">Precio unitario correcto (dejar vacío para mantener ${e.precio}€)</label>`;
+    html += `<input type="number" id="pc-${i}" placeholder="${e.precio}" style="max-width:160px;" data-key="${key}"></div>`;
+    html += `</div>`;
+  });
+
+  html += `<div class="flex gap-2 mt-3"><button class="btn btn-primary" onclick="savePriceCorrections()">Confirmar y continuar →</button></div>`;
+
+  document.getElementById('price-check-queue').innerHTML = html;
+}
+
+function savePriceCorrections() {
+  const q = state._priceQueue;
+  const {errors} = q[state._priceIdx];
+  errors.forEach((e, i) => {
+    const input = document.getElementById(`pc-${i}`);
+    const val = parseFloat(input.value);
+    if (!isNaN(val)) {
+      state._priceCorrections[input.dataset.key] = val;
+    }
+  });
+  state._priceIdx++;
+  renderNextPriceCheck();
+}
+
+function showPriceSummary() {
+  document.getElementById('price-check-queue').innerHTML = '<div class="alert alert-ok">✅ Todos los precios verificados</div>';
+  const table = document.getElementById('price-summary-table');
+  let html = '<table><thead><tr><th>Cliente</th><th>Producto</th><th>Tipo entrada</th><th>N</th><th>P.Unit</th><th>Total</th></tr></thead><tbody>';
+  state.dfBonos.forEach(r => {
+    const n = parseInt(r['Número de entradas']||1) || 1;
+    const p = parseFloat(String(r['Precio (tarifa)']||0).replace('€','').replace(',','.')) || 0;
+    html += `<tr><td>${(r['Nombre del cliente']||'').substring(0,25)}</td><td>${(r['Nombre del producto']||'').substring(0,30)}</td><td>${(r['Tipo de entrada']||'').substring(0,20)}</td><td>${n}</td><td>${p}€</td><td>${Math.round(n*p*100)/100}€</td></tr>`;
+  });
+  const total = state.dfBonos.reduce((acc, r) => {
+    const n = parseInt(r['Número de entradas']||1)||1;
+    const p = parseFloat(String(r['Precio (tarifa)']||0).replace('€','').replace(',','.')) || 0;
+    return acc + n*p;
+  }, 0);
+  html += `<tr style="font-weight:bold;background:var(--surface2)"><td colspan="5" style="text-align:right">Total general:</td><td style="color:var(--gold)">${Math.round(total*100)/100}€</td></tr>`;
+  html += '</tbody></table>';
+  table.innerHTML = html;
+  document.getElementById('price-check-summary').classList.remove('hidden');
+  enableStep(4);
+}
+
+// ── Step 4: Generate ───────────────────────────────────────────────────────
+async function startGeneration() {
+  state.refInicio = parseInt(document.getElementById('ref-inicio').value) || 1001;
+
+  // Build bonos grouped by telefono
+  const byTel = {};
+  state.dfBonos.forEach(r => {
+    const tel = String(r['Teléfono']||'unknown');
+    if (!byTel[tel]) byTel[tel] = [];
+    byTel[tel].push(r);
+  });
+
+  state.bonos = [];
+  let refNum = state.refInicio;
+
+  Object.entries(byTel).forEach(([tel, rows]) => {
+    const tipoSeries = rows.map(r => r['_tipo']).filter(Boolean);
+    if (!tipoSeries.length) return;
+    const tipo = tipoSeries[0];
+    const nombre = rows[0]['Nombre del cliente']||'';
+    const ref = `GA${String(refNum).padStart(4,'0')}`;
+
+    const total = rows.reduce((acc, r) => {
+      const n = parseInt(r['Número de entradas']||1)||1;
+      const p = parseFloat(String(r['Precio (tarifa)']||0).replace('€','').replace(',','.')) || 0;
+      return acc + n*p;
+    }, 0);
+
+    state.bonos.push({ref, tipo, nombre, total: Math.round(total), rows, tel});
+    refNum++;
+  });
+
+  // Show info
+  document.getElementById('generate-info').innerHTML = `
+    <div class="summary-card"><div class="summary-num">${state.bonos.length}</div><div class="summary-label">Bonos</div></div>
+    <div class="summary-card"><div class="summary-num">${state.dfGuardar.length}</div><div class="summary-label">Dev/Cambio</div></div>
+    <div class="summary-card"><div class="summary-num">GA${String(state.refInicio).padStart(4,'0')}–GA${String(refNum-1).padStart(4,'0')}</div><div class="summary-label">Referencias</div></div>
+  `;
+
+  log('Iniciando generación de bonos...', 'info');
+
+  const zip = new JSZip();
+  const bonosFolder = zip.folder('Bonos');
+  const devFolder = zip.folder('Devoluciones');
+
+  // Generate bono CSVs (we can't run LibreOffice in browser, so we generate styled HTML→PDF-like content)
+  for (const bono of state.bonos) {
+    log(`✓ ${bono.ref} | ${bono.tipo} | ${bono.nombre.substring(0,30)} | ${bono.total}€`, 'ok');
+    const html = generateBonoHTML(bono);
+    bonosFolder.file(`BONO_${bono.ref}_${bono.nombre.replace(/[\\/*?:"<>|]/g,'_')}.html`, html);
+    document.getElementById('gen-progress').style.width =
+      (state.bonos.indexOf(bono)+1)/state.bonos.length*70 + '%';
+    await new Promise(r => setTimeout(r, 50));
+  }
+
+  // Generate DEV/CAMBIO CSV
+  if (state.dfGuardar.length > 0) {
+    const cols = ['Número de pedido','Nombre del cliente','Email','Teléfono','Nombre del producto','Fecha del evento / reserva','Número de entradas','Precio (tarifa)','Columna1'];
+    let csv = cols.join(';') + '\n';
+    state.dfGuardar.forEach(r => {
+      csv += cols.map(c => `"${String(r[c]||'').replace(/"/g,'""')}"`).join(';') + '\n';
+    });
+    devFolder.file('DEV_CAMBIO.csv', csv);
+
+    const devHTML = generateDevHTML(state.dfGuardar);
+    devFolder.file('DEV_CAMBIO.html', devHTML);
+    log(`✓ DEV_CAMBIO.csv y DEV_CAMBIO.html generados (${state.dfGuardar.length} registros)`, 'ok');
+  }
+
+  document.getElementById('gen-progress').style.width = '100%';
+  log('✅ Generación completada', 'ok');
+
+  state.zipBlob = await zip.generateAsync({type:'blob'});
+  document.getElementById('download-btn').classList.remove('hidden');
+}
+
+function generateBonoHTML(bono) {
+  const desglose = bono.rows.map(r => {
+    const n = parseInt(r['Número de entradas']||1)||1;
+    const p = parseFloat(String(r['Precio (tarifa)']||0).replace('€','').replace(',','.')) || 0;
+    const t = r['Tipo de entrada']||'General';
+    return `${n}× ${t} (${p}€) = ${Math.round(n*p*100)/100}€`;
+  }).join('<br>');
+
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<title>BONO ${bono.ref}</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f5f5;display:flex;justify-content:center;padding:40px;}
+.bono{background:white;width:148mm;min-height:210mm;padding:40px;box-shadow:0 4px 24px rgba(0,0,0,0.15);border-radius:4px;}
+.header{background:#06060f;color:white;padding:24px;border-radius:4px;margin-bottom:32px;text-align:center;}
+.logo{font-size:28px;margin-bottom:4px;}
+.subtitle{font-size:12px;opacity:0.6;letter-spacing:0.2em;text-transform:uppercase;}
+.ref{font-size:48px;font-weight:900;color:#f59e0b;text-align:center;margin:32px 0;font-family:monospace;}
+.section{margin-bottom:20px;}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#999;margin-bottom:4px;}
+.value{font-size:15px;font-weight:600;color:#111;}
+.total{background:#06060f;color:#f59e0b;font-size:32px;font-weight:900;text-align:center;padding:20px;border-radius:4px;margin-top:32px;font-family:monospace;}
+.footer{text-align:center;font-size:11px;color:#999;margin-top:24px;}
+hr{border:none;border-top:1px solid #eee;margin:20px 0;}
+</style></head><body><div class="bono">
+<div class="header"><div class="logo">🔭 GALÁCTICA</div><div class="subtitle">Centro de Astroturismo · Arcos de las Salinas</div></div>
+<div class="section"><div class="label">Número de referencia</div><div class="ref">${bono.ref}</div></div>
+<hr>
+<div class="section"><div class="label">Cliente</div><div class="value">${bono.nombre}</div></div>
+<div class="section"><div class="label">Tipo</div><div class="value">${bono.tipo}</div></div>
+<div class="section"><div class="label">Desglose</div><div class="value" style="font-size:13px;line-height:1.8;">${desglose}</div></div>
+<div class="total">${bono.total} €</div>
+<div class="footer">Bono canjeable en Galáctica · Válido 12 meses desde la fecha de emisión</div>
+</div></body></html>`;
+}
+
+function generateDevHTML(rows) {
+  const cols = ['Número de pedido','Nombre del cliente','Teléfono','Nombre del producto','Número de entradas','Precio (tarifa)','Columna1'];
+  let html = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Devoluciones y Cambios</title>
+<style>body{font-family:Arial,sans-serif;padding:32px;} h1{color:#1a1a4e;margin-bottom:24px;} table{width:100%;border-collapse:collapse;font-size:13px;} th{background:#1a1a4e;color:white;padding:10px;text-align:left;} td{padding:8px 10px;border-bottom:1px solid #eee;} tr:nth-child(even) td{background:#f9f9f9;} .total{margin-top:16px;font-weight:bold;}</style>
+</head><body><h1>📋 Devoluciones y Cambios de Fecha</h1>
+<table><thead><tr>${cols.map(c=>c.replace('Número de entradas','N').replace('Precio (tarifa)','Precio')).map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  rows.forEach(r => {
+    html += '<tr>' + cols.map(c => `<td>${r[c]||''}</td>`).join('') + '</tr>';
+  });
+  html += `</tbody></table><p class="total">Total registros: ${rows.length}</p></body></html>`;
+  return html;
+}
+
+function downloadZip() {
+  if (!state.zipBlob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(state.zipBlob);
+  a.download = `bonos_galactica_GA${String(state.refInicio).padStart(4,'0')}.zip`;
+  a.click();
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+# Galáctica — Generador de Bonos Canjeables
+# Dependencias Python
+#
+# Instalación:
+#   pip install -r requirements.txt
+#
+# Nota: este proyecto está diseñado para ejecutarse en Google Colab,
+# donde las dependencias del sistema (LibreOffice) se instalan automáticamente
+# en el Paso 0 del notebook. Si se ejecuta en local, instalar LibreOffice
+# manualmente (ver README.md).
+
+# Tratamiento de datos y lectura de Excel
+pandas>=1.5.0
+openpyxl>=3.0.10
+
+# Peticiones HTTP y web scraping
+requests>=2.28.0
+beautifulsoup4>=4.11.0
+
+# Generación de PDFs (fallback sin LibreOffice)
+reportlab>=3.6.0
+
+# Widgets interactivos en Jupyter / Colab
+ipywidgets>=8.0.0
+
+# Integración con Google Colab (solo necesario en entorno Colab)
+# google-colab  # preinstalado en Colab, no incluir en instalaciones locales

@@ -1,0 +1,43 @@
+# ── Plantilla corporativa (no incluir en el repositorio) ──────────────────
+BONO_CANJEABLE_PLANTILLA.docx
+plantilla_bono.docx
+*PLANTILLA*.docx
+
+# ── Datos de clientes y reservas (nunca subir al repositorio) ─────────────
+*.xlsx
+*.xls
+*.csv
+bonos_generados/
+bonos_generados.zip
+DEV_CAMBIO_*.pdf
+DEV_CAMBIO_*.csv
+
+# ── Archivos generados por el notebook ────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ── Entornos virtuales ────────────────────────────────────────────────────
+.env
+.venv
+env/
+venv/
+ENV/
+
+# ── IDEs y editores ───────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Google Colab / Drive ──────────────────────────────────────────────────
+content/
+drive/
+
+# ── Logs ──────────────────────────────────────────────────────────────────
+*.log
